@@ -1,0 +1,11 @@
+project_id = "common-ground"
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/**"]
+enable_anonymous_sign_ins = true
+enable_manual_linking = true
+
+[realtime]
+enabled = true
