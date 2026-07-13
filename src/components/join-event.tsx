@@ -29,9 +29,15 @@ export function JoinEvent({ code }: { code: string }) {
     const supabase = getBrowserSupabase();
     if (!supabase) { setTimeout(() => router.push("/"), 350); return; }
     try {
-      const { data: auth } = await supabase.auth.getSession();
-      const userId = auth.session?.user.id;
-      if (!userId) throw new Error("Your session expired. Refresh and try again.");
+      const { data: auth, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      let userId = auth.session?.user.id;
+      if (!userId) {
+        const { data: anonymous, error: signInError } = await supabase.auth.signInAnonymously();
+        if (signInError) throw signInError;
+        userId = anonymous.user?.id;
+      }
+      if (!userId) throw new Error("Could not start your room session. Try again.");
       const { data: event, error: eventError } = await supabase.from("events").select("id").eq("join_code", code).eq("status", "live").single();
       if (eventError || !event) throw new Error("This event room is not available.");
       const { error: profileError } = await supabase.from("profiles").upsert({ id: userId, display_name: answers.name, headline: answers.role, building: answers.building.join(", "), offering: answers.offer.join(", "), seeking: answers.need.join(", "), event_goal: answers.goal.join(", ") });
