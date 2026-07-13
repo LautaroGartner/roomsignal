@@ -1,12 +1,11 @@
 "use client";
 
-import { CircleUserRound, Grid2X2, MessagesSquare, Sparkles, UsersRound } from "lucide-react";
+import { CircleUserRound, MessagesSquare, Signal, UsersRound } from "lucide-react";
 import type { TabId } from "@/lib/types";
 
-const items: { id: TabId; label: string; icon: typeof Sparkles }[] = [
-  { id: "for-you", label: "For you", icon: Sparkles },
+const items: { id: TabId; label: string; icon: typeof Signal }[] = [
+  { id: "for-you", label: "Signal", icon: Signal },
   { id: "people", label: "People", icon: UsersRound },
-  { id: "room", label: "Room", icon: Grid2X2 },
   { id: "messages", label: "Messages", icon: MessagesSquare },
   { id: "you", label: "You", icon: CircleUserRound },
 ];

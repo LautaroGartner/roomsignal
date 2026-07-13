@@ -21,7 +21,7 @@ export const people: Person[] = [
 
 export const conversations: Conversation[] = [
   { id: "c-sofia", person: people[0], preview: "Want to meet near the coffee bar?", time: "Now", unread: 2, messages: [
-    { id: "m1", senderId: "sofia", body: "Hey! I saw your project in the Common Ground room. Love what you’re building.", createdAt: "10:24" },
+    { id: "m1", senderId: "sofia", body: "Hey! I saw your project in the Room Signal room. Love what you’re building.", createdAt: "10:24" },
     { id: "m2", senderId: "you", body: "Thanks Sofía! Appreciate it. Happy to connect.", createdAt: "10:26" },
     { id: "m3", senderId: "sofia", body: "Want to meet near the coffee bar? I have a few ideas to share.", createdAt: "10:27" },
   ] },

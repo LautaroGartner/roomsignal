@@ -30,4 +30,4 @@ export type Conversation = {
   messages: ChatMessage[];
 };
 
-export type TabId = "for-you" | "people" | "room" | "messages" | "you";
+export type TabId = "for-you" | "people" | "messages" | "you";

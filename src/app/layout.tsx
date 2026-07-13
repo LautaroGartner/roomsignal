@@ -6,10 +6,10 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
-  title: "Common Ground",
+  title: "Room Signal",
   description: "Find the people worth meeting in the room.",
-  applicationName: "Common Ground",
-  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Common Ground" },
+  applicationName: "Room Signal",
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Room Signal" },
 };
 
 export const viewport: Viewport = {

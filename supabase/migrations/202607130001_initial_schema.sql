@@ -1,4 +1,4 @@
--- Common Ground production schema
+-- Room Signal production schema
 -- Apply with `supabase db push` or paste into the Supabase SQL editor.
 
 create extension if not exists pgcrypto;

@@ -2,16 +2,17 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Bell,
-  ChevronDown,
   ChevronRight,
-  Command,
+  Copy,
+  Gift,
+  LogIn,
   Search,
   Send,
   Settings2,
+  Signal,
   UserRoundCheck,
-  Wifi,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { BrandMark, Avatar } from "./brand";
 import { AppNavigation } from "./bottom-nav";
 import {
@@ -21,7 +22,10 @@ import {
 } from "@/lib/demo-data";
 import type { ChatMessage, Conversation, Person, TabId } from "@/lib/types";
 import { useEventSession } from "@/lib/use-event-session";
-import { getBrowserSupabase } from "@/lib/supabase/browser";
+import {
+  getBrowserSupabase,
+  isSupabaseConfigured,
+} from "@/lib/supabase/browser";
 import { useRealtimeMessages } from "@/lib/use-realtime-messages";
 
 type ProfileRow = {
@@ -56,23 +60,30 @@ type ConversationMembershipRow = {
 };
 type PeerRow = { conversation_id: string; user_id: string };
 
-function Header({ mode }: { mode: "live" | "demo" }) {
+function Header({
+  eventName,
+  activeCount,
+  mode,
+}: {
+  eventName: string | null;
+  activeCount: number;
+  mode: "live" | "demo";
+}) {
   return (
     <header className="mobile-header">
       <div className="event-identity">
         <BrandMark />
         <div>
-          <strong>Café Cursor Rosario</strong>
-          <span>Common Ground</span>
+          <strong>Room Signal</strong>
+          <span>{eventName ?? "Find your room"}</span>
         </div>
       </div>
-      <div className="live-count">
-        <i />
-        12 <span>active</span>
-      </div>
-      <button className="icon-button" aria-label="Notifications">
-        <Bell />
-      </button>
+      {eventName && (
+        <div className="live-count">
+          <i />
+          {activeCount} <span>here</span>
+        </div>
+      )}
       <span className={`mode-dot ${mode}`}>{mode}</span>
     </header>
   );
@@ -80,107 +91,115 @@ function Header({ mode }: { mode: "live" | "demo" }) {
 
 function Recommendation({
   person,
-  rank,
-  expanded,
-  onExpand,
   onMessage,
-  onDismiss,
 }: {
   person: Person;
-  rank: number;
-  expanded: boolean;
-  onExpand: () => void;
   onMessage: () => void;
-  onDismiss: () => void;
 }) {
   return (
-    <article className={`recommendation ${expanded ? "expanded" : ""}`}>
-      <button
-        className="recommendation-head"
-        onClick={onExpand}
-        aria-expanded={expanded}
-      >
-        <span className="rank">{String(rank).padStart(2, "0")}</span>
-        <Avatar
-          initials={person.initials}
-          active={person.active}
-          size={expanded ? "lg" : "md"}
-        />
+    <article className="recommendation expanded signal-card">
+      <div className="recommendation-head">
+        <Avatar initials={person.initials} active={person.active} size="lg" />
         <span className="person-title">
           <strong>{person.name}</strong>
           <small>{person.role}</small>
-          {expanded && <em>{person.lastActive}</em>}
         </span>
-        {expanded ? <ChevronDown /> : <ChevronRight />}
-      </button>
-      {expanded && (
-        <div className="recommendation-detail">
-          <p>{person.why}</p>
-          <div className="recommendation-actions">
-            <button className="button-primary" onClick={onMessage}>
-              <Send />
-              Say hello
-            </button>
-            <button className="button-secondary" onClick={onDismiss}>
-              Not now
-            </button>
+        <span className="signal-score">
+          <Signal />
+          {person.score} match
+        </span>
+      </div>
+      <div className="recommendation-detail">
+        <p>{person.why}</p>
+        <dl className="signal-fields">
+          <div>
+            <dt><Gift />Offers</dt>
+            <dd>{person.offer || "A useful perspective"}</dd>
           </div>
+          <div>
+            <dt><Search />Looking for</dt>
+            <dd>{person.need || "The right collaborator"}</dd>
+          </div>
+        </dl>
+        <div className="recommendation-actions">
+          <button className="button-primary" onClick={onMessage}>
+            <Send />
+            Message
+          </button>
         </div>
-      )}
+      </div>
     </article>
   );
 }
 
 function ForYou({
   onMessage,
+  onSeeEveryone,
   peopleData,
+  eventName,
+  eventCode,
+  roomPhase,
 }: {
   onMessage: (person: Person) => void;
+  onSeeEveryone: () => void;
   peopleData: Person[];
+  eventName: string | null;
+  eventCode: string | null;
+  roomPhase: "loading" | "none" | "joined" | "error";
 }) {
-  const [expanded, setExpanded] = useState(peopleData[0]?.id ?? "");
-  const [dismissed, setDismissed] = useState<string[]>([]);
-  const list = peopleData
-    .filter((person) => !dismissed.includes(person.id))
-    .slice(0, 3);
-  const activeExpanded = list.some((person) => person.id === expanded)
-    ? expanded
-    : (list[0]?.id ?? "");
+  const router = useRouter();
+  const [code, setCode] = useState("");
+  const join = () => {
+    const normalized = code.trim().toUpperCase();
+    if (normalized) router.push(`/join/${encodeURIComponent(normalized)}`);
+  };
+
+  if (roomPhase === "loading") {
+    return <section className="screen state-screen"><BrandMark size={38} /><h1>Loading your room…</h1></section>;
+  }
+  if (roomPhase === "error") {
+    return <section className="screen state-screen"><Signal /><h1>Couldn’t load your room</h1><p>Check your connection and try again.</p><button className="button-secondary" onClick={() => location.reload()}>Try again</button></section>;
+  }
+  if (roomPhase === "none") {
+    return (
+      <section className="screen join-room-state">
+        <h1>Who should you meet here?</h1>
+        <p>Enter the room code from the event. It takes about a minute to get your first signal.</p>
+        <label className="room-code-field">
+          <span>Room code</span>
+          <input value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} onKeyDown={(event) => event.key === "Enter" && join()} placeholder="ROSARIO-26" autoCapitalize="characters" autoCorrect="off" />
+        </label>
+        <button className="button-primary room-join-button" disabled={!code.trim()} onClick={join}><LogIn />Join room</button>
+      </section>
+    );
+  }
+
+  const person = peopleData[0];
   return (
     <section className="screen for-you">
+      <div className="mobile-event-summary">
+        <strong>{eventName}</strong>
+        <span><i />Live room{eventCode ? ` · ${eventCode}` : ""}</span>
+      </div>
       <div className="screen-heading">
         <div>
-          <h1>People worth meeting</h1>
-          <p>Ranked from what you need and what they can offer.</p>
+          <h1>Your next conversation</h1>
+          <p>One useful person at a time.</p>
         </div>
-        <button className="command-button">
-          <Command />K
-        </button>
       </div>
-      <div className="recommendation-list">
-        {list.map((person, index) => (
-          <Recommendation
-            key={person.id}
-            person={person}
-            rank={index + 1}
-            expanded={activeExpanded === person.id}
-            onExpand={() => setExpanded(person.id)}
-            onMessage={() => onMessage(person)}
-            onDismiss={() => setDismissed((items) => [...items, person.id])}
-          />
-        ))}
-      </div>
-      <button className="mission">
-        <span className="mission-target">
-          <i />
-          <i />
-        </span>
-        <span>
-          <small>Your mission</small>
-          <strong>Meet someone outside your discipline</strong>
-        </span>
-        <ChevronRight />
-      </button>
+      {person ? (
+        <>
+          <Recommendation person={person} onMessage={() => onMessage(person)} />
+          <button className="see-everyone" onClick={onSeeEveryone}>See everyone<ChevronRight /></button>
+        </>
+      ) : (
+        <div className="waiting-state">
+          <Signal />
+          <h2>You’re in.</h2>
+          <p>Your first signal appears when another attendee joins this room.</p>
+          <button onClick={() => navigator.clipboard.writeText(`${location.origin}/join/${eventCode ?? ""}`)}><Copy />Copy invite link</button>
+        </div>
+      )}
     </section>
   );
 }
@@ -241,64 +260,6 @@ function PeopleScreen({
             <ChevronRight />
           </button>
         ))}
-      </div>
-    </section>
-  );
-}
-
-const positions = [
-  [20, 27],
-  [56, 16],
-  [80, 35],
-  [44, 49],
-  [17, 67],
-  [72, 72],
-];
-function RoomScreen({ peopleData }: { peopleData: Person[] }) {
-  const [selected, setSelected] = useState<Person | null>(null);
-  return (
-    <section className="screen room-screen">
-      <div className="screen-heading">
-        <div>
-          <h1>The room</h1>
-          <p>Potential introductions update as people join.</p>
-        </div>
-        <span className="room-status">
-          <Wifi />
-          live
-        </span>
-      </div>
-      <div className="network-canvas">
-        <svg
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <path d="M20 27 Q38 5 56 16 M20 27 Q32 41 44 49 M56 16 Q68 20 80 35 M80 35 Q61 39 44 49 M44 49 Q31 61 17 67 M44 49 Q58 67 72 72 M80 35 Q87 57 72 72" />
-        </svg>
-        {peopleData.slice(0, positions.length).map((person, index) => (
-          <button
-            key={person.id}
-            onClick={() => setSelected(person)}
-            className="network-node"
-            style={{
-              left: `${positions[index][0]}%`,
-              top: `${positions[index][1]}%`,
-            }}
-          >
-            <Avatar initials={person.initials} active={person.active} />
-            <span>{person.name.split(" ")[0]}</span>
-          </button>
-        ))}
-        {selected && (
-          <div className="node-detail">
-            <button onClick={() => setSelected(null)}>×</button>
-            <Avatar initials={selected.initials} active={selected.active} />
-            <strong>{selected.name}</strong>
-            <span>{selected.role}</span>
-            <p>{selected.why}</p>
-          </div>
-        )}
       </div>
     </section>
   );
@@ -460,11 +421,16 @@ function MessagesScreen({
 function YouScreen({
   mode,
   isAnonymous,
+  profile,
+  available,
+  onAvailabilityChange,
 }: {
   mode: "live" | "demo";
   isAnonymous: boolean;
+  profile: ProfileRow | null;
+  available: boolean;
+  onAvailabilityChange: (available: boolean) => void;
 }) {
-  const [available, setAvailable] = useState(true);
   const [email, setEmail] = useState("");
   const [claimState, setClaimState] = useState<
     "idle" | "sending" | "sent" | "error"
@@ -476,13 +442,28 @@ function YouScreen({
     const { error } = await supabase.auth.updateUser({ email: email.trim() });
     setClaimState(error ? "error" : "sent");
   };
+  const visibleProfile = profile
+    ? {
+        name: profile.display_name,
+        initials: profile.display_name
+          .split(/\s+/)
+          .map((part) => part[0])
+          .join("")
+          .slice(0, 2)
+          .toUpperCase(),
+        role: profile.headline,
+        building: profile.building,
+        offer: profile.offering,
+        need: profile.seeking,
+      }
+    : currentUser;
   return (
     <section className="screen profile-screen">
       <div className="profile-intro">
-        <Avatar initials={currentUser.initials} active={available} size="lg" />
+        <Avatar initials={visibleProfile.initials} active={available} size="lg" />
         <div>
-          <h1>{currentUser.name}</h1>
-          <p>{currentUser.role}</p>
+          <h1>{visibleProfile.name}</h1>
+          <p>{visibleProfile.role}</p>
         </div>
       </div>
       <div className="profile-section">
@@ -494,7 +475,7 @@ function YouScreen({
           <input
             type="checkbox"
             checked={available}
-            onChange={(event) => setAvailable(event.target.checked)}
+            onChange={(event) => onAvailabilityChange(event.target.checked)}
           />
           <i />
         </label>
@@ -502,18 +483,17 @@ function YouScreen({
       <dl className="profile-fields">
         <div>
           <dt>Building</dt>
-          <dd>{currentUser.building}</dd>
+          <dd>{visibleProfile.building}</dd>
         </div>
         <div>
           <dt>Can help with</dt>
-          <dd>{currentUser.offer}</dd>
+          <dd>{visibleProfile.offer}</dd>
         </div>
         <div>
           <dt>Looking for</dt>
-          <dd>{currentUser.need}</dd>
+          <dd>{visibleProfile.need}</dd>
         </div>
       </dl>
-      <button className="button-secondary full">Edit profile</button>
       <div className="session-panel">
         <small>Session</small>
         <strong>
@@ -559,9 +539,21 @@ function YouScreen({
 export function AppShell() {
   const session = useEventSession();
   const [tab, setTab] = useState<TabId>("for-you");
-  const [items, setItems] = useState<Conversation[]>(initialConversations);
-  const [peopleData, setPeopleData] = useState<Person[]>(people);
+  const [items, setItems] = useState<Conversation[]>(() =>
+    isSupabaseConfigured() ? [] : initialConversations,
+  );
+  const [peopleData, setPeopleData] = useState<Person[]>(() =>
+    isSupabaseConfigured() ? [] : people,
+  );
   const [eventId, setEventId] = useState<string | null>(null);
+  const [eventName, setEventName] = useState<string | null>(null);
+  const [eventCode, setEventCode] = useState<string | null>(null);
+  const [ownProfile, setOwnProfile] = useState<ProfileRow | null>(null);
+  const [ownAvailable, setOwnAvailable] = useState(true);
+  const [activeCount, setActiveCount] = useState(0);
+  const [roomPhase, setRoomPhase] = useState<
+    "loading" | "none" | "joined" | "error"
+  >(isSupabaseConfigured() ? "loading" : "joined");
   const [selectedConversation, setSelectedConversation] = useState<
     string | null
   >(null);
@@ -579,15 +571,42 @@ export function AppShell() {
       setPeopleData([]);
       const { data: memberships, error: membershipError } = await supabase
         .from("event_members")
-        .select("event_id")
+        .select("event_id,is_available")
         .eq("user_id", session.userId)
         .eq("status", "active")
         .order("joined_at", { ascending: false })
         .limit(1);
       if (membershipError) throw membershipError;
       const liveEventId = memberships?.[0]?.event_id as string | undefined;
-      if (!liveEventId || !active) return;
+      if (!liveEventId || !active) {
+        if (active) setRoomPhase("none");
+        return;
+      }
       setEventId(liveEventId);
+      setOwnAvailable(memberships?.[0]?.is_available ?? true);
+
+      const [{ data: event }, { count }, { data: profile }] = await Promise.all([
+        supabase
+          .from("events")
+          .select("name,join_code")
+          .eq("id", liveEventId)
+          .single(),
+        supabase
+          .from("event_members")
+          .select("user_id", { count: "exact", head: true })
+          .eq("event_id", liveEventId)
+          .eq("status", "active"),
+        supabase
+          .from("profiles")
+          .select("id,display_name,headline,building,offering,seeking")
+          .eq("id", session.userId)
+          .single(),
+      ]);
+      if (!active) return;
+      setEventName(event?.name ?? "Event room");
+      setEventCode(event?.join_code ?? null);
+      setActiveCount(count ?? 1);
+      setOwnProfile((profile as ProfileRow | null) ?? null);
 
       const [{ data: rawMembers }, { data: rawMatches }] = await Promise.all([
         supabase
@@ -645,7 +664,10 @@ export function AppShell() {
           } satisfies Person;
         })
         .sort((a, b) => b.score - a.score);
-      if (active) setPeopleData(mappedPeople);
+      if (active) {
+        setPeopleData(mappedPeople);
+        setRoomPhase("joined");
+      }
 
       const { data: rawConversationMemberships } = await supabase
         .from("conversation_members")
@@ -734,13 +756,33 @@ export function AppShell() {
         })
         .filter((item): item is Conversation => item !== null);
       if (active) setItems(liveConversations);
-    })().catch((error) => console.error("Could not load live event", error));
+    })().catch((error) => {
+      console.error("Could not load live event", error);
+      if (active) setRoomPhase("error");
+    });
     return () => {
       active = false;
     };
   }, [session.mode, session.userId]);
 
   const unread = items.reduce((total, item) => total + item.unread, 0);
+  const changeAvailability = async (available: boolean) => {
+    setOwnAvailable(available);
+    const supabase = getBrowserSupabase();
+    if (!supabase || !eventId || !session.userId) return;
+    const { error } = await supabase
+      .from("event_members")
+      .update({
+        is_available: available,
+        last_seen_at: new Date().toISOString(),
+      })
+      .eq("event_id", eventId)
+      .eq("user_id", session.userId);
+    if (error) {
+      setOwnAvailable(!available);
+      console.error("Could not update availability", error);
+    }
+  };
   const openConversation = useCallback(
     async (person: Person) => {
       const existing = items.find((item) => item.person.id === person.id);
@@ -847,12 +889,20 @@ export function AppShell() {
     );
   return (
     <div className="product-shell">
-      <Header mode={session.mode} />
+      <Header
+        mode={session.mode}
+        eventName={eventName}
+        activeCount={activeCount}
+      />
       <main className="product-main">
         {tab === "for-you" && (
           <ForYou
             peopleData={peopleData}
             onMessage={(person) => void openConversation(person)}
+            onSeeEveryone={() => setTab("people")}
+            eventName={eventName}
+            eventCode={eventCode}
+            roomPhase={roomPhase}
           />
         )}{" "}
         {tab === "people" && (
@@ -861,7 +911,6 @@ export function AppShell() {
             onMessage={(person) => void openConversation(person)}
           />
         )}{" "}
-        {tab === "room" && <RoomScreen peopleData={peopleData} />}{" "}
         {tab === "messages" && (
           <MessagesScreen
             conversations={items}
@@ -872,7 +921,15 @@ export function AppShell() {
           />
         )}{" "}
         {tab === "you" && (
-          <YouScreen mode={session.mode} isAnonymous={session.isAnonymous} />
+          <YouScreen
+            mode={session.mode}
+            isAnonymous={session.isAnonymous}
+            profile={ownProfile}
+            available={ownAvailable}
+            onAvailabilityChange={(available) =>
+              void changeAvailability(available)
+            }
+          />
         )}
       </main>
       <AppNavigation

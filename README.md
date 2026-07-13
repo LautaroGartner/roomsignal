@@ -1,6 +1,6 @@
-# Common Ground
+# Room Signal
 
-Mobile-first, event-scoped networking that recommends who to meet, opens a private conversation, and records introductions that happened in person.
+Mobile-first, event-scoped networking over the web that recommends who to meet, opens a private conversation, and records introductions that happened in person.
 
 ## What is implemented
 
@@ -8,7 +8,7 @@ Mobile-first, event-scoped networking that recommends who to meet, opens a priva
 - Installable PWA manifest, icons, safe-area support, and offline shell
 - Persistent anonymous Supabase sessions with optional email account claiming
 - QR-compatible join route at `/join/[code]`
-- Five mobile surfaces: For you, People, Room, Messages, You
+- Four mobile surfaces: Signal, People, Messages, You
 - Realtime-ready private direct messaging with optimistic UI
 - Live room-member, match, conversation, and message loading when Supabase is configured
 - Credential-free demo adapter for local visual development

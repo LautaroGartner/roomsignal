@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Common Ground",
-    short_name: "Common Ground",
+    name: "Room Signal",
+    short_name: "Room Signal",
     description: "Find the people worth meeting in the room.",
     start_url: "/",
     display: "standalone",

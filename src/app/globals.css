@@ -174,7 +174,7 @@ button {
 .recommendation.expanded {
   border: 1px solid #48484d;
   margin: 0 -1px;
-  background: linear-gradient(135deg, #161618, #101012);
+  background: #111113;
 }
 .recommendation-head {
   border: 0;
@@ -191,6 +191,22 @@ button {
 .recommendation.expanded .recommendation-head {
   grid-template-columns: 33px 62px 1fr 20px;
   padding: 24px 20px 17px;
+}
+.recommendation.signal-card .recommendation-head {
+  grid-template-columns: 62px minmax(0, 1fr) auto;
+  padding: 22px 20px 18px;
+}
+.signal-score {
+  color: var(--mint);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  font: 12px var(--font-mono);
+}
+.signal-score svg {
+  width: 18px;
+  height: 18px;
 }
 .recommendation-head > svg {
   width: 18px;
@@ -274,6 +290,159 @@ button {
   display: grid;
   grid-template-columns: 1.2fr 0.9fr;
   gap: 10px;
+}
+.signal-card .recommendation-actions {
+  grid-template-columns: 1fr;
+}
+.signal-fields {
+  margin: 0 0 18px;
+  border-top: 1px solid var(--border);
+}
+.signal-fields > div {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.signal-fields dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.signal-fields dt svg {
+  width: 16px;
+}
+.signal-fields dd {
+  margin: 7px 0 0 24px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.see-everyone {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 16px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+}
+.see-everyone svg {
+  width: 18px;
+  color: var(--muted);
+}
+.mobile-event-summary {
+  display: none;
+}
+.waiting-state,
+.join-room-state,
+.state-screen {
+  min-height: calc(100dvh - 67px - var(--nav-height) - env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+.waiting-state {
+  min-height: 420px;
+  align-items: center;
+  text-align: center;
+  border: 1px solid var(--border);
+  padding: 32px 24px;
+}
+.waiting-state > svg,
+.state-screen > svg {
+  width: 34px;
+  height: 34px;
+  color: var(--blue);
+}
+.waiting-state h2,
+.state-screen h1 {
+  font-size: 24px;
+  margin: 20px 0 8px;
+}
+.waiting-state p,
+.state-screen p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+  max-width: 330px;
+  margin: 0;
+}
+.waiting-state button {
+  min-height: 46px;
+  margin-top: 24px;
+  border: 1px solid #424248;
+  border-radius: var(--radius);
+  background: #151517;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 16px;
+}
+.waiting-state button svg {
+  width: 17px;
+}
+.room-signal-lockup {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 34px;
+}
+.room-signal-lockup strong {
+  font-size: 18px;
+}
+.join-room-state h1 {
+  font-size: clamp(32px, 10vw, 44px);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  max-width: 410px;
+  margin: 0;
+}
+.join-room-state > p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+  max-width: 410px;
+  margin: 16px 0 30px;
+}
+.room-code-field {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.room-code-field span {
+  font: 10px var(--font-mono);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.room-code-field input {
+  width: 100%;
+  height: 54px;
+  border: 1px solid #48484e;
+  border-radius: var(--radius);
+  background: #141416;
+  color: var(--text);
+  padding: 0 15px;
+  outline: 0;
+  font: 16px var(--font-mono);
+  text-transform: uppercase;
+}
+.room-code-field input:focus {
+  border-color: var(--blue);
+}
+.room-join-button {
+  width: 100%;
+  margin-top: 12px;
+}
+.room-join-button:disabled {
+  opacity: .4;
 }
 .button-primary,
 .button-secondary {
@@ -932,7 +1101,7 @@ button {
   background: #0b0b0cf4;
   border-top: 1px solid var(--border);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   backdrop-filter: blur(16px);
 }
 .app-nav button {
@@ -981,6 +1150,121 @@ button {
 .boot-screen span {
   font: 11px var(--font-mono);
   color: var(--muted);
+}
+@media (max-width: 799px) {
+  :root {
+    --nav-height: 72px;
+  }
+  .mobile-header {
+    height: 64px;
+    padding: 0 16px;
+    gap: 10px;
+  }
+  .event-identity {
+    gap: 10px;
+  }
+  .event-identity strong {
+    font-size: 15px;
+  }
+  .event-identity span {
+    max-width: 190px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .live-count {
+    font-size: 10px;
+  }
+  .live-count span {
+    display: inline;
+  }
+  .product-main {
+    min-height: calc(100dvh - 64px - var(--nav-height));
+  }
+  .screen {
+    padding: 24px 16px 32px;
+  }
+  .mobile-event-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 20px;
+    margin-bottom: 27px;
+    border-bottom: 1px solid var(--border);
+  }
+  .mobile-event-summary strong {
+    font-size: 16px;
+  }
+  .mobile-event-summary span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--muted);
+    font: 10px var(--font-mono);
+  }
+  .mobile-event-summary i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--mint);
+  }
+  .for-you .screen-heading {
+    margin-bottom: 22px;
+  }
+  .for-you .screen-heading h1 {
+    font-size: 29px;
+  }
+  .for-you .screen-heading p {
+    margin-top: 7px;
+  }
+  .signal-card {
+    margin: 0;
+    border-radius: 9px;
+  }
+  .recommendation.signal-card .recommendation-head {
+    grid-template-columns: 48px minmax(0, 1fr);
+    padding: 18px 16px 14px;
+    column-gap: 16px;
+    row-gap: 7px;
+  }
+  .signal-card .avatar-lg {
+    width: 48px;
+    height: 48px;
+  }
+  .signal-card .person-title strong {
+    white-space: normal;
+    overflow: visible;
+    line-height: 1.2;
+  }
+  .signal-score {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: -4px;
+  }
+  .signal-card .recommendation-detail {
+    padding: 17px 16px 16px;
+  }
+  .signal-card .recommendation-detail > p {
+    font-size: 16px;
+    line-height: 1.45;
+    margin-bottom: 18px;
+  }
+  .signal-fields > div {
+    padding: 14px 0;
+  }
+  .button-primary,
+  .button-secondary {
+    min-height: 48px;
+  }
+  .app-nav button {
+    min-height: 56px;
+    font-size: 10px;
+  }
+  .join-room-state,
+  .state-screen {
+    padding-top: max(28px, env(safe-area-inset-top));
+    padding-bottom: 36px;
+  }
 }
 @media (min-width: 800px) {
   :root {
@@ -1037,7 +1321,7 @@ button {
     backdrop-filter: none;
   }
   .app-nav:before {
-    content: "Common Ground";
+    content: "Room Signal";
     position: absolute;
     top: 27px;
     left: 26px;

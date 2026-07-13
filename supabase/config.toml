@@ -1,4 +1,4 @@
-project_id = "common-ground"
+project_id = "roomsignal"
 
 [auth]
 enabled = true

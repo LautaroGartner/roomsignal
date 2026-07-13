@@ -22,8 +22,8 @@ export function useEventSession(): SessionState {
     const supabase = getBrowserSupabase();
     if (!supabase) {
       const existing =
-        localStorage.getItem("cg-demo-user") || crypto.randomUUID();
-      localStorage.setItem("cg-demo-user", existing);
+        localStorage.getItem("roomsignal-demo-user") || crypto.randomUUID();
+      localStorage.setItem("roomsignal-demo-user", existing);
       queueMicrotask(() =>
         setState({
           ready: true,
