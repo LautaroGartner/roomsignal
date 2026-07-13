@@ -272,7 +272,30 @@ end $$;
 revoke all on function public.can_access_realtime_topic(text) from public;
 grant execute on function public.can_access_realtime_topic(text) to authenticated;
 
-create policy "conversation members receive broadcasts" on realtime.messages for select to authenticated using (public.can_access_realtime_topic(realtime.topic));
+create policy "conversation members receive broadcasts" on realtime.messages for select to authenticated using (
+  realtime.messages.extension = 'broadcast'
+  and public.can_access_realtime_topic((select realtime.topic()))
+);
+
+-- The project disables automatic Data API grants. Expose only the operations
+-- backed by the RLS policies above.
+grant usage on schema public to authenticated;
+grant usage on type public.event_status, public.member_status, public.introduction_status to authenticated;
+grant select, insert, update on table public.profiles to authenticated;
+grant select, insert, update on table public.events to authenticated;
+grant select, insert, update on table public.event_members to authenticated;
+grant select, insert, update, delete on table public.profile_tags to authenticated;
+grant select on table public.matches to authenticated;
+grant select, update on table public.introductions to authenticated;
+grant select, insert on table public.conversations to authenticated;
+grant select, insert, update on table public.conversation_members to authenticated;
+grant select, insert, update on table public.messages to authenticated;
+grant select, insert, delete on table public.blocks to authenticated;
+grant select, insert on table public.reports to authenticated;
+
+-- Trigger-only helpers are not public API endpoints.
+revoke all on function public.set_updated_at() from public, anon, authenticated;
+revoke all on function public.broadcast_message_change() from public, anon, authenticated;
 
 -- Seed an event after creating a permanent host account:
 -- insert into public.events(owner_id, name, join_code, status) values ('HOST_UUID', 'Café Cursor Rosario', 'ROSARIO-26', 'live');
