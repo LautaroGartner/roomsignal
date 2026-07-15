@@ -6,6 +6,7 @@ import {
   Copy,
   Gift,
   LogIn,
+  MessagesSquare,
   Search,
   Send,
   Settings2,
@@ -72,7 +73,7 @@ function Header({
   return (
     <header className="mobile-header">
       <div className="event-identity">
-        <BrandMark />
+        <BrandMark size={30} />
         <div>
           <strong>Room Signal</strong>
           <span>{eventName ?? "Find your room"}</span>
@@ -106,7 +107,7 @@ function Recommendation({
         </span>
         <span className="signal-score">
           <Signal />
-          {person.score} match
+          {person.score > 50 ? `${person.score} match` : "Suggested"}
         </span>
       </div>
       <div className="recommendation-detail">
@@ -136,14 +137,12 @@ function ForYou({
   onMessage,
   onSeeEveryone,
   peopleData,
-  eventName,
   eventCode,
   roomPhase,
 }: {
   onMessage: (person: Person) => void;
   onSeeEveryone: () => void;
   peopleData: Person[];
-  eventName: string | null;
   eventCode: string | null;
   roomPhase: "loading" | "none" | "joined" | "error";
 }) {
@@ -177,10 +176,6 @@ function ForYou({
   const person = peopleData[0];
   return (
     <section className="screen for-you">
-      <div className="mobile-event-summary">
-        <strong>{eventName}</strong>
-        <span><i />Live room{eventCode ? ` · ${eventCode}` : ""}</span>
-      </div>
       <div className="screen-heading">
         <div>
           <h1>Your next conversation</h1>
@@ -254,8 +249,8 @@ function PeopleScreen({
               <em>{person.tags.slice(0, 2).join(" / ")}</em>
             </span>
             <span className="match-score">
-              {person.score}
-              <small>match</small>
+              {person.score > 50 ? person.score : "New"}
+              <small>{person.score > 50 ? "match" : "signal"}</small>
             </span>
             <ChevronRight />
           </button>
@@ -275,10 +270,12 @@ function ConversationList({
   onSelect: (id: string) => void;
 }) {
   const [query, setQuery] = useState("");
+  const filteredConversations = conversations.filter((conversation) =>
+    conversation.person.name.toLowerCase().includes(query.toLowerCase()),
+  );
   return (
     <div className="conversation-list">
       <div className="messages-title">
-        <BrandMark size={28} />
         <h1>Messages</h1>
       </div>
       <label className="search-field">
@@ -289,11 +286,7 @@ function ConversationList({
           placeholder="Search conversations"
         />
       </label>
-      {conversations
-        .filter((c) =>
-          c.person.name.toLowerCase().includes(query.toLowerCase()),
-        )
-        .map((conversation) => (
+      {filteredConversations.map((conversation) => (
           <button
             key={conversation.id}
             className={`conversation-row ${selected === conversation.id ? "selected" : ""}`}
@@ -311,6 +304,13 @@ function ConversationList({
             {conversation.unread > 0 && <b>{conversation.unread}</b>}
           </button>
         ))}
+      {filteredConversations.length === 0 && (
+        <div className="conversation-empty">
+          <MessagesSquare />
+          <strong>{query ? "No conversations found" : "No messages yet"}</strong>
+          <p>{query ? "Try another name." : "Open People and message someone worth meeting."}</p>
+        </div>
+      )}
     </div>
   );
 }
@@ -900,7 +900,6 @@ export function AppShell() {
             peopleData={peopleData}
             onMessage={(person) => void openConversation(person)}
             onSeeEveryone={() => setTab("people")}
-            eventName={eventName}
             eventCode={eventCode}
             roomPhase={roomPhase}
           />

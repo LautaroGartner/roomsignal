@@ -801,6 +801,31 @@ button {
   place-items: center;
   font: 11px var(--font-mono);
 }
+.conversation-empty {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--muted);
+}
+.conversation-empty svg {
+  width: 26px;
+  height: 26px;
+  color: var(--blue);
+}
+.conversation-empty strong {
+  margin-top: 13px;
+  color: var(--text);
+  font-size: 14px;
+}
+.conversation-empty p {
+  max-width: 250px;
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.45;
+}
 .thread {
   position: fixed;
   z-index: 23;
@@ -1608,5 +1633,397 @@ button {
   }
   .join-options {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* The phone browser is the primary product surface. This pass keeps the first
+   useful action above mobile browser chrome while preserving 44px touch areas. */
+@media (max-width: 799px) {
+  :root {
+    --nav-height: 62px;
+  }
+
+  html {
+    scroll-padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 20px);
+  }
+
+  .product-shell {
+    min-height: 100svh;
+    min-height: 100dvh;
+    padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
+  }
+
+  .mobile-header {
+    height: 54px;
+    padding: 0 16px;
+  }
+
+  .event-identity {
+    gap: 9px;
+  }
+
+  .event-identity strong {
+    font-size: 14px;
+    line-height: 1.1;
+  }
+
+  .event-identity span {
+    max-width: 178px;
+    font-size: 9px;
+  }
+
+  .live-count {
+    font-size: 10px;
+  }
+
+  .product-main {
+    min-height: calc(100dvh - 54px);
+  }
+
+  .screen {
+    padding: 18px 16px 24px;
+  }
+
+  .screen-heading {
+    margin-bottom: 16px;
+  }
+
+  .screen-heading h1,
+  .for-you .screen-heading h1 {
+    font-size: 25px;
+    line-height: 1.05;
+  }
+
+  .screen-heading p,
+  .for-you .screen-heading p {
+    margin-top: 5px;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .mobile-event-summary {
+    display: none;
+  }
+
+  .for-you {
+    padding-top: 16px;
+  }
+
+  .for-you .screen-heading {
+    margin-bottom: 14px;
+  }
+
+  .signal-card {
+    overflow: hidden;
+  }
+
+  .recommendation.signal-card .recommendation-head {
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    column-gap: 11px;
+    row-gap: 0;
+    padding: 13px 14px;
+  }
+
+  .signal-card .avatar-lg {
+    width: 42px;
+    height: 42px;
+    font-size: 14px;
+  }
+
+  .signal-card .person-title strong {
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .signal-card .person-title small {
+    font-size: 11px;
+    margin-top: 2px;
+  }
+
+  .signal-score {
+    grid-column: auto;
+    justify-self: end;
+    margin-top: 0;
+    gap: 5px;
+    font-size: 10px;
+  }
+
+  .signal-score svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .signal-card .recommendation-detail {
+    padding: 12px 14px 14px;
+  }
+
+  .signal-card .recommendation-detail > p {
+    max-width: none;
+    margin-bottom: 11px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .signal-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: 12px;
+  }
+
+  .signal-fields > div {
+    min-width: 0;
+    padding: 9px 10px 9px 0;
+  }
+
+  .signal-fields > div + div {
+    padding-left: 10px;
+    border-left: 1px solid var(--border);
+  }
+
+  .signal-fields dt {
+    gap: 5px;
+    font-size: 10px;
+  }
+
+  .signal-fields dt svg {
+    width: 14px;
+  }
+
+  .signal-fields dd {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    margin: 5px 0 0;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .button-primary,
+  .button-secondary {
+    height: 44px;
+    min-height: 44px;
+  }
+
+  .see-everyone {
+    min-height: 44px;
+    margin-top: 3px;
+    font-size: 13px;
+  }
+
+  .search-field {
+    height: 44px;
+    margin-bottom: 8px;
+  }
+
+  .search-field input {
+    font-size: 13px;
+  }
+
+  .search-field kbd {
+    display: none;
+  }
+
+  .person-row {
+    min-height: 76px;
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 11px 2px;
+  }
+
+  .person-row .avatar-md,
+  .conversation-row .avatar-md {
+    width: 42px;
+    height: 42px;
+    font-size: 13px;
+  }
+
+  .person-row strong {
+    font-size: 14px;
+  }
+
+  .person-row small {
+    font-size: 11px;
+    margin-top: 2px;
+  }
+
+  .person-row em {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 8px;
+    margin-top: 4px;
+  }
+
+  .person-row > svg {
+    display: none;
+  }
+
+  .match-score {
+    font-size: 12px;
+  }
+
+  .messages-screen {
+    min-height: calc(100dvh - 54px - var(--nav-height));
+  }
+
+  .conversation-list {
+    padding: 0 16px 18px;
+  }
+
+  .messages-title {
+    height: 58px;
+  }
+
+  .messages-title h1 {
+    font-size: 25px;
+  }
+
+  .conversation-row {
+    min-height: 70px;
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 12px 1px;
+  }
+
+  .conversation-row strong {
+    font-size: 14px;
+  }
+
+  .conversation-row small {
+    margin-top: 3px;
+    font-size: 11px;
+  }
+
+  .conversation-empty {
+    min-height: 190px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .conversation-empty svg {
+    width: 24px;
+    height: 24px;
+    color: var(--blue);
+  }
+
+  .conversation-empty strong {
+    margin-top: 12px;
+    color: var(--text);
+    font-size: 14px;
+  }
+
+  .conversation-empty p {
+    max-width: 240px;
+    margin: 5px 0 0;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .thread {
+    bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
+    grid-template-rows: 58px auto 1fr 62px;
+  }
+
+  .profile-screen {
+    padding-top: 18px;
+  }
+
+  .profile-intro {
+    gap: 14px;
+    padding-bottom: 16px;
+  }
+
+  .profile-intro .avatar-lg {
+    width: 52px;
+    height: 52px;
+    font-size: 16px;
+  }
+
+  .profile-intro h1 {
+    font-size: 23px;
+    line-height: 1.1;
+  }
+
+  .profile-intro p {
+    margin-top: 3px;
+    font-size: 12px;
+  }
+
+  .profile-section {
+    padding: 15px 0;
+  }
+
+  .availability strong {
+    font-size: 13px;
+  }
+
+  .availability small {
+    font-size: 10px;
+  }
+
+  .profile-fields > div {
+    padding: 13px 0;
+  }
+
+  .profile-fields dd {
+    margin-top: 5px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .session-panel {
+    margin-top: 17px;
+    padding: 14px;
+  }
+
+  .session-panel strong {
+    font-size: 12px;
+  }
+
+  .claim-profile {
+    grid-template-columns: 1fr;
+  }
+
+  .claim-profile input,
+  .claim-profile button {
+    min-height: 44px;
+  }
+
+  .claim-profile em {
+    grid-column: 1;
+  }
+
+  .app-nav {
+    height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+  }
+
+  .app-nav button {
+    min-height: 52px;
+    gap: 3px;
+    font-size: 9px;
+  }
+
+  .nav-icon,
+  .nav-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+@media (display-mode: standalone) and (max-width: 799px) {
+  .mobile-header {
+    height: calc(54px + env(safe-area-inset-top));
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .product-main {
+    min-height: calc(100dvh - 54px - env(safe-area-inset-top));
   }
 }
